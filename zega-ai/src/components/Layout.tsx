@@ -9,6 +9,7 @@ import clsx from 'clsx';
 import { useI18n, type Lang } from '../i18n';
 import { useOnline } from '../state/online';
 import { useAuth } from '../state/auth';
+import SeoHead from './SeoHead';
 
 export default function Layout({ children }: { children: ReactNode }) {
   const { t, lang, setLang } = useI18n();
@@ -50,6 +51,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-ivory text-ink flex flex-col">
+      <SeoHead />
       {!online && (
         <div className="bg-terra text-white text-xs md:text-sm px-4 py-2 flex items-center gap-2 justify-center">
           <WifiOff size={14} /> {t('offline')}

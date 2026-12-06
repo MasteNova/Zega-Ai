@@ -11,6 +11,7 @@ import DestinationMap from '../components/DestinationMap';
 import ListingCard from '../components/ListingCard';
 import CatalogIllustration from '../components/CatalogIllustration';
 import { listingPhoto } from '../lib/catalogImages';
+import { usePageSeo } from '../components/SeoHead';
 import { useAuth } from '../state/auth';
 import { useToast } from '../state/toast';
 import { range, dateTime } from '../lib/format';
@@ -21,6 +22,16 @@ export default function ListingDetail() {
   const toast = useToast();
   const { data: l, isLoading, error, refetch } = useQuery({ queryKey: ['listing', id], queryFn: () => getListing(id) });
   const reviews = useQuery({ queryKey: ['reviews', id], queryFn: () => listReviews(id), enabled: Boolean(id) });
+
+  usePageSeo(
+    l
+      ? {
+          title: `${l.name} — Arba Minch — Zega-AI`,
+          description: l.summary ?? `View ${l.name} in Arba Minch on Zega-AI.`,
+          keywords: `${l.name}, ${l.category_id ?? l.kind}, Arba Minch, Zega-AI`
+        }
+      : undefined
+  );
   const [rating, setRating] = useState(5);
   const [body, setBody] = useState('');
   const [reportType, setReportType] = useState('outdated_price');

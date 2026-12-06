@@ -7,11 +7,22 @@ import DestinationMap from '../components/DestinationMap';
 import { Card, Badge, Skeleton, ErrorState, UnverifiedBadge, PageTitle } from '../components/ui';
 import { range, mapsLink } from '../lib/format';
 import { useI18n } from '../i18n';
+import { usePageSeo } from '../components/SeoHead';
 
 export default function DestinationDetail() {
   const { id = '' } = useParams();
   const { t } = useI18n();
   const { data: d, isLoading, error, refetch } = useQuery({ queryKey: ['destination', id], queryFn: () => getDestination(id) });
+
+  usePageSeo(
+    d
+      ? {
+          title: `${d.name} (${d.city}) — Zega-AI`,
+          description: d.description ?? `Explore ${d.name} in ${d.city} with Zega-AI.`,
+          keywords: `${d.name}, ${d.city}, ${d.category_id ?? 'attraction'}, ${d.interests.join(', ')}, Arba Minch`
+        }
+      : undefined
+  );
 
   if (isLoading) return <div className="space-y-4"><Skeleton className="h-56" /><Skeleton className="h-8 w-64" /><Skeleton className="h-32" /></div>;
   if (error || !d) return <ErrorState message={friendlyError(error)} onRetry={() => refetch()} />;
