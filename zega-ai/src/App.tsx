@@ -2,6 +2,7 @@ import { Component, type ReactNode, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Layout from './components/Layout';
+import TravelBuddy from './components/TravelBuddy';
 import { ErrorState, Skeleton } from './components/ui';
 import { RequireStaff } from './components/guards';
 import { I18nProvider } from './i18n';
@@ -21,6 +22,13 @@ import Saved from './pages/Saved';
 import Preferences from './pages/Preferences';
 import About from './pages/About';
 import Login from './pages/Login';
+import Hotels from './pages/Hotels';
+import Gebeta from './pages/Gebeta';
+import Essentials from './pages/Essentials';
+import WhatsNew from './pages/WhatsNew';
+import Search from './pages/Search';
+import ListingDetail from './pages/ListingDetail';
+import OwnerPortal from './pages/OwnerPortal';
 
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
 
@@ -63,12 +71,20 @@ export default function App() {
                         <Route path="/preferences" element={<Preferences />} />
                         <Route path="/about" element={<About />} />
                         <Route path="/login" element={<Login />} />
+                        <Route path="/hotels" element={<Hotels />} />
+                        <Route path="/gebeta" element={<Gebeta />} />
+                        <Route path="/essentials" element={<Essentials />} />
+                        <Route path="/new" element={<WhatsNew />} />
+                        <Route path="/search" element={<Search />} />
+                        <Route path="/listing/:id" element={<ListingDetail />} />
+                        <Route path="/portal" element={<OwnerPortal />} />
                         <Route path="/admin" element={<RequireStaff><AdminPage /></RequireStaff>} />
                         <Route path="*" element={<ErrorState message="Page not found." />} />
                       </Routes>
                     </Suspense>
                   </Boundary>
                 </Layout>
+                <TravelBuddy />
               </BrowserRouter>
             </ToastProvider>
           </AuthProvider>

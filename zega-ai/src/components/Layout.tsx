@@ -2,7 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import {
   Home, Compass, Sparkles, Banknote, ShieldAlert, BookOpen, Bookmark,
-  Info, Settings, LogIn, Menu, X, Mountain, WifiOff, LayoutDashboard, MapPin, PhoneCall
+  Info, Settings, LogIn, Menu, X, Mountain, WifiOff, LayoutDashboard, MapPin, PhoneCall,
+  Bed, Utensils, HeartPulse, Search, Sparkle, Store
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useI18n, type Lang } from '../i18n';
@@ -24,8 +25,14 @@ export default function Layout({ children }: { children: ReactNode }) {
     { to: '/safety', icon: ShieldAlert, label: t('safety') }
   ];
   const more = [
+    { to: '/search', icon: Search, label: 'Search' },
+    { to: '/hotels', icon: Bed, label: 'Hotels' },
+    { to: '/gebeta', icon: Utensils, label: 'Gebeta' },
+    { to: '/essentials', icon: HeartPulse, label: 'Essentials' },
+    { to: '/new', icon: Sparkle, label: "What's new" },
     { to: '/phrases', icon: BookOpen, label: t('phrases') },
     { to: '/saved', icon: Bookmark, label: t('saved') },
+    { to: '/portal', icon: Store, label: 'For businesses' },
     { to: '/preferences', icon: Settings, label: t('preferences') },
     { to: '/about', icon: Info, label: t('about') }
   ];
@@ -51,6 +58,9 @@ export default function Layout({ children }: { children: ReactNode }) {
             </Link>
           </div>
           <div className="flex items-center gap-4">
+            <Link to="/essentials" className="hover:text-gold transition-colors">Essentials</Link>
+            <Link to="/new" className="hover:text-gold transition-colors">What's new</Link>
+            <Link to="/portal" className="hover:text-gold transition-colors">For businesses</Link>
             <Link to="/about" className="hover:text-gold transition-colors">{t('about')}</Link>
             <Link to="/preferences" className="hover:text-gold transition-colors">{t('preferences')}</Link>
             {staff && (
@@ -73,9 +83,14 @@ export default function Layout({ children }: { children: ReactNode }) {
             <span>Zega<span className="text-terra-700">-AI</span></span>
           </Link>
           <nav className="hidden md:flex items-center gap-1 ml-6 text-sm">
-            {[...bottom.slice(1), ...more.slice(0, 2)].map((n) => (
+            {[
+              ...bottom.slice(1),
+              { to: '/hotels', icon: Bed, label: 'Hotels' },
+              { to: '/gebeta', icon: Utensils, label: 'Gebeta' },
+              { to: '/search', icon: Search, label: 'Search' }
+            ].map((n) => (
               <NavLink key={n.to} to={n.to} className={({ isActive }) =>
-                clsx('px-3.5 py-2 rounded-full font-medium transition-colors',
+                clsx('px-3 py-2 rounded-full font-medium transition-colors',
                   isActive ? 'bg-forest text-ivory shadow-sm' : 'text-ink/75 hover:bg-forest-100 hover:text-forest')}>
                 {n.label}
               </NavLink>
@@ -117,16 +132,18 @@ export default function Layout({ children }: { children: ReactNode }) {
             <p className="font-semibold text-gold uppercase tracking-wider text-[11px]">Explore</p>
             <ul className="space-y-1.5">
               <li><Link to="/explore" className="hover:text-ivory">Destinations</Link></li>
-              <li><Link to="/planner" className="hover:text-ivory">AI Trip Planner</Link></li>
-              <li><Link to="/fares" className="hover:text-ivory">Fair-Price Checker</Link></li>
-              <li><Link to="/phrases" className="hover:text-ivory">Gamo &amp; Amharic Phrasebook</Link></li>
+              <li><Link to="/hotels" className="hover:text-ivory">Hotels &amp; Lodges</Link></li>
+              <li><Link to="/gebeta" className="hover:text-ivory">Gebeta Dining</Link></li>
+              <li><Link to="/essentials" className="hover:text-ivory">Tourist Essentials</Link></li>
+              <li><Link to="/search" className="hover:text-ivory">Search Directory</Link></li>
             </ul>
           </div>
           <div className="space-y-2">
             <p className="font-semibold text-gold uppercase tracking-wider text-[11px]">Support &amp; Safety</p>
             <ul className="space-y-1.5">
               <li><Link to="/safety" className="hover:text-ivory">Emergency &amp; SOS</Link></li>
-              <li><Link to="/saved" className="hover:text-ivory">Saved Trips</Link></li>
+              <li><Link to="/saved" className="hover:text-ivory">Saved Trips &amp; Places</Link></li>
+              <li><Link to="/portal" className="hover:text-ivory">Business Owner Portal</Link></li>
               <li><Link to="/preferences" className="hover:text-ivory">Language &amp; Offline Cache</Link></li>
               <li><Link to="/about" className="hover:text-ivory">Honesty &amp; Data Policy</Link></li>
             </ul>
@@ -148,7 +165,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       {/* mobile drawer */}
       {drawer && (
         <div className="fixed inset-0 z-[1100] bg-ink/50 md:hidden" onClick={() => setDrawer(false)}>
-          <div className="absolute right-0 top-0 bottom-0 w-72 bg-ivory p-5" onClick={(e) => e.stopPropagation()}>
+          <div className="absolute right-0 top-0 bottom-0 w-72 bg-ivory p-5 overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-4">
               <span className="font-display font-bold text-forest">Zega-AI</span>
               <button aria-label="Close menu" onClick={() => setDrawer(false)}><X size={20} /></button>

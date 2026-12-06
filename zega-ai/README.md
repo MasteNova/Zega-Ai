@@ -39,10 +39,9 @@ npx supabase db push          # runs 0001_schema, 0002_rls, 0003_seed in order
 ```
 
 ### Path B — SQL Editor
-Open Supabase Dashboard → SQL Editor. Paste and run, **in order**:
-1. `supabase/migrations/0001_schema.sql`
-2. `supabase/migrations/0002_rls.sql`
-3. `supabase/migrations/0003_seed.sql`
+Open Supabase Dashboard → SQL Editor. Paste and run the migration files in
+`supabase/migrations/` in numeric order. This includes the Phase 2 migrations and
+the Arba Minch data batches `0022_real_data_batch1.sql` and `0023_web_sourced_pins.sql`.
 
 This creates: tables, RLS policies, role helpers, SOS RPCs, rate limiting, audit triggers,
 storage buckets (`destinations`, `phrase-audio`), realtime publication for `sos_alerts`, demo seed.
@@ -95,6 +94,8 @@ Roles are enforced by Postgres RLS — hiding UI is never the security layer.
 - `/admin?tab=phrases` — add Gamo text from a native speaker, upload MP3 recordings
   (bucket `phrase-audio`), then set `verification_status='verified'`.
 - Fare feedback never overwrites reference ranges — moderate it, then update routes manually.
+- Kuriftu Resort, Haile Resort, Tourist Hotel, Jinka Resort, Bekele Mola Hotel, Kurkufa, and
+  Kocho have local photos. Other listings and dishes use labeled illustrations until photos are added.
 
 ## 8. PWA / offline behavior
 - Installable (manifest + service worker via `vite-plugin-pwa`). Chrome/Android: menu → Install.
@@ -126,6 +127,8 @@ return `[]`; a tourist must not read another user's itineraries.
 - SOS device rate-limit can be bypassed by clearing localStorage → add CAPTCHA/IP limits pre-launch.
 - No offline tile pre-download packs (only tiles you've already viewed are cached).
 - Gamo UI falls back to English with a notice; Amharic UI is partial (nav + key labels).
+- Other hotels, restaurants, and dishes use labeled illustrations until original or properly
+  licensed photos are uploaded in Admin.
 - Bookings, payments, reviews, multi-city data: schema-ready, not built.
 - Error tracking (e.g. Sentry) not wired — add before pilot.
 

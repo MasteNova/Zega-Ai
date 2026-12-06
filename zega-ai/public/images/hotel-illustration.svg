@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title">
+  <title id="title">Illustration of a hilltop lodge</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#d8eee4"/>
+      <stop offset="1" stop-color="#f8e6bf"/>
+    </linearGradient>
+    <linearGradient id="hill" x2="0" y2="1">
+      <stop stop-color="#74977a"/>
+      <stop offset="1" stop-color="#315d49"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky)"/>
+  <circle cx="500" cy="82" r="35" fill="#efbd67"/>
+  <path d="M0 235 135 126l102 91 119-121 152 139 132-92v217H0Z" fill="#9db99b"/>
+  <path d="m0 275 151-93 126 80 135-107 111 99 117-74v180H0Z" fill="url(#hill)"/>
+  <path d="M178 235h286v125H178z" fill="#f3e5c8"/>
+  <path d="m157 241 166-91 163 91Z" fill="#8d5943"/>
+  <path d="M293 275h57v85h-57z" fill="#9b674d"/>
+  <path d="M207 269h49v42h-49zm177 0h49v42h-49z" fill="#9fc6c1"/>
+  <path d="M0 319c97-25 168-12 236 5s154 15 238-3 116-18 166-7v46H0Z" fill="#234f43"/>
+  <path d="M80 269v-66m0 5-24-20m24 20 24-20m-24 0-17-20m17 20 18-21" fill="none" stroke="#315d49" stroke-linecap="round" stroke-width="8"/>
+  <path d="M80 202c-32-3-39 14-37 23 12 4 25-2 37-15 12 13 25 19 37 15 2-9-5-26-37-23Z" fill="#547d58"/>
+</svg>

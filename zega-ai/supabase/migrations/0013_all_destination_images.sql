@@ -18,3 +18,4 @@ where slug = 'shecha-area';
 update public.destinations
 set image_url = 'https://commons.wikimedia.org/wiki/Special:FilePath/Banana_Harvest,_Ethiopia_(8049495329).jpg?width=900'
 where slug = 'sile-banana-plantations';
+C:\Windowss\Projects\PracticeandUnfinished\Methods\html to mp4\zega-ai

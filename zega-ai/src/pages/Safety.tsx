@@ -1,21 +1,29 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ShieldAlert, MapPin, WifiOff, Loader2 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ShieldAlert, MapPin, WifiOff, Loader2, Phone, Copy, Share2 } from 'lucide-react';
 import { createSos } from '../lib/api';
+import { emergencyContacts, getCityBySlug } from '../lib/api2';
 import { friendlyError } from '../lib/supabase';
-import { Button, Card, Modal, Textarea, PageBanner, Badge } from '../components/ui';
+import { Button, Card, Modal, Textarea, PageBanner, Badge, EmptyState } from '../components/ui';
 import { useOnline } from '../state/online';
 import { useI18n } from '../i18n';
+import { useToast } from '../state/toast';
 
 export default function Safety() {
   const { t } = useI18n();
   const online = useOnline();
   const nav = useNavigate();
+  const toast = useToast();
   const [confirm, setConfirm] = useState(false);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [pending, setPending] = useState<{ lat: number; lng: number; acc: number | null } | null>(null);
+  const [myLoc, setMyLoc] = useState<{ lat: number; lng: number } | null>(null);
+
+  const city = useQuery({ queryKey: ['city', 'arba-minch'], queryFn: () => getCityBySlug('arba-minch') });
+  const contacts = useQuery({ queryKey: ['contacts', city.data?.id], queryFn: () => emergencyContacts(city.data!.id), enabled: Boolean(city.data?.id) });
 
   const send = async (coords?: { lat: number; lng: number; acc: number | null }) => {
     setBusy(true); setErr(null);
@@ -35,12 +43,24 @@ export default function Safety() {
     } finally { setBusy(false); }
   };
 
+  const locate = () => navigator.geolocation.getCurrentPosition(
+    (p) => setMyLoc({ lat: p.coords.latitude, lng: p.coords.longitude }),
+    () => toast('Location unavailable.', 'error'),
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+  const locText = myLoc ? `${myLoc.lat.toFixed(5)}, ${myLoc.lng.toFixed(5)}` : '';
+  const copyLoc = async () => { await navigator.clipboard.writeText(locText); toast('Location copied.', 'success'); };
+  const shareLoc = async () => {
+    if (navigator.share) await navigator.share({ title: 'My location', text: locText });
+    else await copyLoc();
+  };
+
   return (
     <div className="max-w-3xl mx-auto space-y-5">
       <PageBanner
         eyebrow="Traveler Protection"
         title={t('safety')}
-        sub="One-tap national & local Arba Minch emergency lines plus live GPS SOS alerts to Zega responders."
+        sub="Zega SOS alerts go to trained Zega responders — NOT to police or ambulance services."
         image="https://commons.wikimedia.org/wiki/Special:FilePath/Lake_Chamo_01.jpg?width=1400"
       />
       <Card className="p-5 border-terra/30">
@@ -62,6 +82,31 @@ export default function Safety() {
         <Link to="/sos/status" className="block text-center text-sm text-forest underline mt-3">Check status of my last alert</Link>
       </Card>
 
+      <Card className="p-5">
+        <h3 className="font-semibold text-forest mb-2 flex items-center gap-2"><Phone size={16} /> Verified emergency contacts</h3>
+        {contacts.data?.length === 0 && <EmptyState title="No verified contacts yet" hint="Admins add verified numbers before they appear here." />}
+        <div className="space-y-2">
+          {contacts.data?.map((c) => (
+            <a key={c.id} href={`tel:${c.phone}`} className="flex items-center justify-between rounded-lg border border-forest/10 px-3 py-2 text-sm">
+              <span><span className="font-medium">{c.label}</span>{c.org ? ` · ${c.org}` : ''} <Badge tone="green">verified</Badge></span>
+              <span className="text-forest font-semibold">{c.phone}</span>
+            </a>
+          ))}
+        </div>
+      </Card>
+
+      <Card className="p-5">
+        <h3 className="font-semibold text-forest mb-2 flex items-center gap-2"><MapPin size={16} /> Share my location</h3>
+        <Button variant="secondary" onClick={locate}>Get my coordinates</Button>
+        {myLoc && (
+          <div className="mt-3 flex items-center gap-2 text-sm">
+            <span className="font-mono">{locText}</span>
+            <button onClick={copyLoc} aria-label="Copy location" className="p-1.5 rounded border border-forest/20"><Copy size={14} /></button>
+            <button onClick={shareLoc} aria-label="Share location" className="p-1.5 rounded border border-forest/20"><Share2 size={14} /></button>
+          </div>
+        )}
+      </Card>
+
       <Card className="p-5 text-sm space-y-2">
         <h3 className="font-semibold text-forest">Ethiopian national emergency numbers</h3>
         <div className="grid grid-cols-3 gap-2 pt-1">
@@ -78,7 +123,7 @@ export default function Safety() {
             <p className="text-xs text-ink/60">Fire</p>
           </a>
         </div>
-        <p className="text-xs text-ink/50 pt-1">Confirm local Arba Minch hospital & tourist police desk numbers on arrival.</p>
+        <p className="text-xs text-ink/50 pt-1">Confirm local Arba Minch hospital &amp; tourist police desk numbers on arrival.</p>
       </Card>
 
       <Card className="p-5 text-sm space-y-3">
