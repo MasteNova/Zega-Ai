@@ -1,8 +1,15 @@
-import { requireClient } from './supabase';
+import { isConfigured, requireClient } from './supabase';
 import { cached, readCache, writeCache, removeCache } from './cache';
 import { getDeviceId } from './device';
 import { itineraryPayloadSchema } from './schemas';
 import { buildFallbackItinerary } from './fallback';
+import {
+  DEMO_CATEGORIES,
+  DEMO_DESTINATIONS,
+  DEMO_PHRASES,
+  DEMO_PROVIDERS,
+  DEMO_ROUTES
+} from './demoCatalog';
 import type {
   Destination, Category, TransportRoute, Phrase, FareFeedback, Provider,
   ItineraryInput, ItineraryPayload, SavedItinerary, SosAlert, SosStatus, AuditLog
@@ -13,14 +20,18 @@ function unwrap<T>(res: { data: T | null; error: { message: string } | null }): 
   return res.data as T;
 }
 
-// ---------- public catalog (offline-cached) ----------
+// ---------- public catalog (offline-cached, with built-in starter fallback) ----------
 export const listCategories = () =>
-  cached('categories', async () =>
-    unwrap(await requireClient().from('destination_categories').select('*').order('name_en')) as Category[]);
+  isConfigured
+    ? cached('categories', async () =>
+        unwrap(await requireClient().from('destination_categories').select('*').order('name_en')) as Category[])
+    : Promise.resolve(DEMO_CATEGORIES);
 
 export const listDestinations = () =>
-  cached('destinations', async () =>
-    unwrap(await requireClient().from('destinations').select('*').eq('is_active', true).order('name')) as Destination[]);
+  isConfigured
+    ? cached('destinations', async () =>
+        unwrap(await requireClient().from('destinations').select('*').eq('is_active', true).order('name')) as Destination[])
+    : Promise.resolve(DEMO_DESTINATIONS);
 
 export async function getDestination(id: string): Promise<Destination> {
   const all = await listDestinations();
@@ -30,24 +41,35 @@ export async function getDestination(id: string): Promise<Destination> {
 }
 
 export const listRoutes = () =>
-  cached('routes', async () =>
-    unwrap(await requireClient().from('transport_routes').select('*').eq('is_active', true)
-      .order('origin')) as TransportRoute[]);
+  isConfigured
+    ? cached('routes', async () =>
+        unwrap(await requireClient().from('transport_routes').select('*').eq('is_active', true)
+          .order('origin')) as TransportRoute[])
+    : Promise.resolve(DEMO_ROUTES);
 
 export const listPhrases = () =>
-  cached('phrases', async () =>
-    unwrap(await requireClient().from('phrases').select('*').eq('is_active', true)
-      .order('category')) as Phrase[]);
+  isConfigured
+    ? cached('phrases', async () =>
+        unwrap(await requireClient().from('phrases').select('*').eq('is_active', true)
+          .order('category')) as Phrase[])
+    : Promise.resolve(DEMO_PHRASES);
 
 export const listProviders = () =>
-  cached('providers', async () =>
-    unwrap(await requireClient().from('service_providers').select('*').eq('is_active', true)) as Provider[]);
+  isConfigured
+    ? cached('providers', async () =>
+        unwrap(await requireClient().from('service_providers').select('*').eq('is_active', true)) as Provider[])
+    : Promise.resolve(DEMO_PROVIDERS);
 
 // ---------- fares ----------
 export async function submitFareFeedback(input: {
   route_id: string | null; quoted_price: number; paid_price: number | null;
   passenger_count: number; comment: string;
 }) {
+  if (!isConfigured) {
+    const queue = readCache<unknown[]>('fare-feedback-queue') ?? [];
+    writeCache('fare-feedback-queue', [{ ...input, device_id: getDeviceId(), created_at: new Date().toISOString() }, ...queue].slice(0, 30));
+    return;
+  }
   unwrap(await requireClient().from('fare_feedback').insert({ ...input, device_id: getDeviceId() }));
 }
 

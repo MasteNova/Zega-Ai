@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   Home, Compass, Sparkles, Banknote, ShieldAlert, BookOpen, Bookmark,
-  Info, Settings, LogIn, Menu, X, Mountain, WifiOff, LayoutDashboard, MapPin, PhoneCall,
+  Info, Settings, LogIn, Menu, X, WifiOff, LayoutDashboard, Leaf,
   Bed, Utensils, HeartPulse, Search, Sparkle, Store
 } from 'lucide-react';
 import clsx from 'clsx';
@@ -15,6 +15,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   const online = useOnline();
   const { session, profile } = useAuth();
   const [drawer, setDrawer] = useState(false);
+  const location = useLocation();
   const staff = profile?.role === 'admin' || profile?.role === 'responder';
 
   const bottom = [
@@ -37,150 +38,264 @@ export default function Layout({ children }: { children: ReactNode }) {
     { to: '/about', icon: Info, label: t('about') }
   ];
 
+  const topNav = [
+    { to: '/', label: t('home'), end: true },
+    { to: '/explore', label: t('explore') },
+    { to: '/hotels', label: 'Hotels' },
+    { to: '/gebeta', label: 'Gebeta' },
+    { to: '/planner', label: t('planner') },
+    { to: '/fares', label: t('fares') },
+    { to: '/phrases', label: t('phrases') }
+  ];
+
   return (
     <div className="min-h-screen bg-ivory text-ink flex flex-col">
       {!online && (
-        <div className="bg-terra-700 text-white text-xs md:text-sm px-4 py-2 flex items-center gap-2 justify-center">
+        <div className="bg-terra text-white text-xs md:text-sm px-4 py-2 flex items-center gap-2 justify-center">
           <WifiOff size={14} /> {t('offline')}
         </div>
       )}
       {lang === 'gamo' && (
-        <div className="bg-gold-100 text-terra-700 text-xs px-4 py-1.5 text-center">{t('gamoNotice')}</div>
+        <div className="bg-mint-soft text-forest text-xs px-4 py-1.5 text-center font-medium">{t('gamoNotice')}</div>
       )}
 
-      {/* Luxury Top Utility Bar (Desktop) */}
-      <div className="hidden md:block bg-forest-700 text-ivory/80 text-xs border-b border-ivory/10">
-        <div className="max-w-6xl mx-auto px-4 h-9 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1.5"><MapPin size={12} className="text-gold" /> Arba Minch · Gamo Zone, Ethiopia</span>
-            <Link to="/safety" className="inline-flex items-center gap-1.5 hover:text-gold transition-colors">
-              <PhoneCall size={12} className="text-gold" /> Emergency: 991 / 907
+      {/* Clean Botanical Light Navbar */}
+      <header className="sticky top-0 z-[1000] bg-white/90 backdrop-blur-md border-b border-black/5 transition-shadow">
+        <div className="max-w-[1220px] mx-auto px-4 md:px-6 h-[72px] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <button
+              className="md:hidden p-2 rounded-full hover:bg-mint-soft text-forest transition-colors"
+              aria-label="Menu"
+              onClick={() => setDrawer(true)}
+            >
+              <Menu size={20} />
+            </button>
+            <Link to="/" className="flex items-center gap-2.5 group">
+              <span className="w-8 h-8 rounded-full bg-forest text-mint flex items-center justify-center transition-transform duration-300 group-hover:scale-105 shadow-sm">
+                <Leaf size={15} strokeWidth={2.4} />
+              </span>
+              <span className="font-display font-bold text-ink text-lg tracking-tight">Zega-AI</span>
             </Link>
           </div>
-          <div className="flex items-center gap-4">
-            <Link to="/essentials" className="hover:text-gold transition-colors">Essentials</Link>
-            <Link to="/new" className="hover:text-gold transition-colors">What's new</Link>
-            <Link to="/portal" className="hover:text-gold transition-colors">For businesses</Link>
-            <Link to="/about" className="hover:text-gold transition-colors">{t('about')}</Link>
-            <Link to="/preferences" className="hover:text-gold transition-colors">{t('preferences')}</Link>
-            {staff && (
-              <Link to="/admin" className="text-gold font-medium hover:underline inline-flex items-center gap-1">
-                <LayoutDashboard size={12} /> {t('admin')}
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
 
-      {/* Main Glassmorphic Navbar */}
-      <header className="sticky top-0 z-[1000] bg-ivory/90 backdrop-blur-md border-b border-forest/10">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-3">
-          <button className="md:hidden p-1.5 rounded-lg hover:bg-forest-100" aria-label="Menu" onClick={() => setDrawer(true)}><Menu size={22} /></button>
-          <Link to="/" className="flex items-center gap-2.5 font-display font-bold text-forest text-xl tracking-tight">
-            <span className="w-9 h-9 rounded-xl bg-forest text-gold flex items-center justify-center shadow-sm">
-              <Mountain size={20} />
-            </span>
-            <span>Zega<span className="text-terra-700">-AI</span></span>
-          </Link>
-          <nav className="hidden md:flex items-center gap-1 ml-6 text-sm">
-            {[
-              ...bottom.slice(1),
-              { to: '/hotels', icon: Bed, label: 'Hotels' },
-              { to: '/gebeta', icon: Utensils, label: 'Gebeta' },
-              { to: '/search', icon: Search, label: 'Search' }
-            ].map((n) => (
-              <NavLink key={n.to} to={n.to} className={({ isActive }) =>
-                clsx('px-3 py-2 rounded-full font-medium transition-colors',
-                  isActive ? 'bg-forest text-ivory shadow-sm' : 'text-ink/75 hover:bg-forest-100 hover:text-forest')}>
+          <nav className="hidden md:flex items-center gap-1 text-[13px] font-medium">
+            {topNav.map((n) => (
+              <NavLink
+                key={n.to}
+                to={n.to}
+                end={n.end}
+                className={({ isActive }) =>
+                  clsx(
+                    'px-3 py-2 rounded-full transition-all duration-200',
+                    isActive
+                      ? 'text-ink font-semibold bg-mint-soft'
+                      : 'text-ink/65 hover:text-ink hover:bg-ivory-dark'
+                  )
+                }
+              >
                 {n.label}
               </NavLink>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-2.5">
-            <select aria-label={t('language')} value={lang} onChange={(e) => setLang(e.target.value as Lang)}
-              className="text-xs font-medium rounded-full border border-forest/20 bg-white px-3 py-1.5 focus:outline-none focus:border-forest">
-              <option value="en">EN</option><option value="am">አማ</option><option value="gamo">Gamo</option>
-            </select>
-            {!session && (
-              <Link to="/login" className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest px-3 py-2 rounded-full border border-forest/20 hover:bg-forest-100 transition-colors">
-                <LogIn size={14} /> <span className="hidden sm:inline">{t('login')}</span>
+
+          <div className="flex items-center gap-2">
+            <Link
+              to="/search"
+              aria-label="Search directory"
+              className="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-full text-ink/70 hover:text-forest hover:bg-ivory-dark transition-colors"
+            >
+              <Search size={15} />
+            </Link>
+            {staff && (
+              <Link
+                to="/admin"
+                className="hidden lg:inline-flex items-center gap-1 text-xs font-semibold text-forest bg-mint-soft px-3 py-1.5 rounded-full hover:bg-mint/40 transition-colors"
+              >
+                <LayoutDashboard size={13} /> {t('admin')}
               </Link>
             )}
-            <Link to="/planner" className="hidden lg:inline-flex items-center gap-1.5 rounded-full bg-gold text-ink px-4 py-2 text-xs font-semibold hover:bg-gold/85 shadow-sm transition-colors">
-              <Sparkles size={14} /> {t('planner')}
+            <select
+              aria-label={t('language')}
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Lang)}
+              className="hidden sm:block text-xs font-medium rounded-full border border-black/10 bg-white px-2.5 py-1.5 text-ink/80 focus:outline-none focus:border-forest cursor-pointer transition-colors hover:border-black/25"
+            >
+              <option value="en">EN</option>
+              <option value="am">አማ</option>
+              <option value="gamo">Gamo</option>
+            </select>
+            {!session && (
+              <Link
+                to="/login"
+                className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-ink/70 hover:text-ink px-2.5 py-1.5 rounded-full hover:bg-ivory-dark transition-colors"
+              >
+                <LogIn size={13} /> <span>{t('login')}</span>
+              </Link>
+            )}
+            <Link
+              to="/safety"
+              className="hidden sm:inline-flex items-center rounded-full border border-red-200 bg-red-50/80 text-terra px-3.5 py-2 text-xs font-semibold hover:bg-red-100 transition-all duration-200"
+            >
+              SOS 991
+            </Link>
+            <Link
+              to="/planner"
+              className="inline-flex items-center gap-1.5 rounded-full bg-mint text-ink px-4 py-2 text-xs font-bold hover:bg-mint-dark shadow-sm transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
+            >
+              Plan Trip
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-7 pb-24 md:pb-12">{children}</main>
+      <main
+        key={location.pathname}
+        className="flex-1 max-w-[1220px] w-full mx-auto px-4 md:px-6 py-6 md:py-8 pb-24 md:pb-12 animate-fade-up"
+      >
+        {children}
+      </main>
 
-      {/* Luxury Multi-Column Footer (Desktop) */}
-      <footer className="hidden md:block bg-forest-700 text-ivory/80 border-t border-ivory/10 mt-10">
-        <div className="max-w-6xl mx-auto px-4 py-10 grid grid-cols-4 gap-8 text-xs">
-          <div className="col-span-2 space-y-2.5">
-            <div className="flex items-center gap-2 font-display text-lg font-bold text-ivory">
-              <Mountain size={20} className="text-gold" /> Zega-AI · Arba Minch
-            </div>
-            <p className="text-ivory/70 leading-relaxed max-w-md">
-              An intelligent, honest travel companion for Arba Minch and the Gamo Zone — combining catalog-grounded AI itineraries,
-              fair transport estimates, Amharic &amp; Gamo phrases, and offline-ready safety.
+      {/* Clean Light Footer */}
+      <footer className="hidden md:block bg-white/80 border-t border-black/5 mt-10">
+        <div className="max-w-[1220px] mx-auto px-6 py-10 grid grid-cols-6 gap-8 text-xs">
+          <div className="col-span-2 space-y-3">
+            <Link to="/" className="flex items-center gap-2 font-display text-base font-bold text-ink">
+              <span className="w-7 h-7 rounded-full bg-forest text-mint flex items-center justify-center">
+                <Leaf size={13} strokeWidth={2.4} />
+              </span>
+              Zega-AI
+            </Link>
+            <p className="text-ink/60 leading-relaxed max-w-xs">
+              Intelligent, honest travel companion for Arba Minch and the Gamo Zone. Map data © OpenStreetMap contributors.
             </p>
-            <p className="text-ivory/45 pt-1">Map data © OpenStreetMap contributors · Prices are local estimates, not guarantees.</p>
           </div>
-          <div className="space-y-2">
-            <p className="font-semibold text-gold uppercase tracking-wider text-[11px]">Explore</p>
-            <ul className="space-y-1.5">
-              <li><Link to="/explore" className="hover:text-ivory">Destinations</Link></li>
-              <li><Link to="/hotels" className="hover:text-ivory">Hotels &amp; Lodges</Link></li>
-              <li><Link to="/gebeta" className="hover:text-ivory">Gebeta Dining</Link></li>
-              <li><Link to="/essentials" className="hover:text-ivory">Tourist Essentials</Link></li>
-              <li><Link to="/search" className="hover:text-ivory">Search Directory</Link></li>
+
+          <div className="space-y-2.5">
+            <p className="font-semibold text-ink">Explore</p>
+            <ul className="space-y-2 text-ink/65">
+              <li><Link to="/explore" className="hover:text-forest transition-colors">Destinations</Link></li>
+              <li><Link to="/hotels" className="hover:text-forest transition-colors">Hotels &amp; Lodges</Link></li>
+              <li><Link to="/gebeta" className="hover:text-forest transition-colors">Gebeta Dining</Link></li>
+              <li><Link to="/search" className="hover:text-forest transition-colors">Search Directory</Link></li>
             </ul>
           </div>
-          <div className="space-y-2">
-            <p className="font-semibold text-gold uppercase tracking-wider text-[11px]">Support &amp; Safety</p>
-            <ul className="space-y-1.5">
-              <li><Link to="/safety" className="hover:text-ivory">Emergency &amp; SOS</Link></li>
-              <li><Link to="/saved" className="hover:text-ivory">Saved Trips &amp; Places</Link></li>
-              <li><Link to="/portal" className="hover:text-ivory">Business Owner Portal</Link></li>
-              <li><Link to="/preferences" className="hover:text-ivory">Language &amp; Offline Cache</Link></li>
-              <li><Link to="/about" className="hover:text-ivory">Honesty &amp; Data Policy</Link></li>
+
+          <div className="space-y-2.5">
+            <p className="font-semibold text-ink">Tools</p>
+            <ul className="space-y-2 text-ink/65">
+              <li><Link to="/planner" className="hover:text-forest transition-colors">AI Planner</Link></li>
+              <li><Link to="/fares" className="hover:text-forest transition-colors">Fair Fares</Link></li>
+              <li><Link to="/phrases" className="hover:text-forest transition-colors">Phrasebook</Link></li>
+              <li><Link to="/essentials" className="hover:text-forest transition-colors">Essentials</Link></li>
+            </ul>
+          </div>
+
+          <div className="space-y-2.5">
+            <p className="font-semibold text-ink">Support</p>
+            <ul className="space-y-2 text-ink/65">
+              <li><Link to="/safety" className="font-semibold text-terra hover:underline">Police: 991</Link></li>
+              <li><Link to="/safety" className="text-ink/70 hover:text-forest transition-colors">Ambulance: 907</Link></li>
+              <li><Link to="/new" className="hover:text-forest transition-colors">What&apos;s new</Link></li>
+              <li><Link to="/portal" className="hover:text-forest transition-colors">For businesses</Link></li>
+            </ul>
+          </div>
+
+          <div className="space-y-2.5">
+            <p className="font-semibold text-ink">Languages &amp; More</p>
+            <div className="flex flex-wrap items-center gap-1.5 text-ink/65">
+              <button type="button" onClick={() => setLang('en')} className={clsx('hover:text-forest', lang === 'en' && 'font-semibold text-forest')}>English</button>
+              <span>·</span>
+              <button type="button" onClick={() => setLang('am')} className={clsx('hover:text-forest', lang === 'am' && 'font-semibold text-forest')}>አማርኛ</button>
+              <span>·</span>
+              <button type="button" onClick={() => setLang('gamo')} className={clsx('hover:text-forest', lang === 'gamo' && 'font-semibold text-forest')}>Gamo</button>
+            </div>
+            <ul className="space-y-1.5 pt-1 text-ink/65">
+              <li><Link to="/saved" className="hover:text-forest transition-colors">Saved Trips</Link></li>
+              <li><Link to="/preferences" className="hover:text-forest transition-colors">Offline PWA</Link></li>
+              <li><Link to="/about" className="hover:text-forest transition-colors">About</Link></li>
             </ul>
           </div>
         </div>
       </footer>
 
-      {/* mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-[1000] bg-white/95 backdrop-blur border-t border-forest/10 grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
+      {/* Mobile bottom nav */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-[1000] bg-white/95 backdrop-blur-md border-t border-black/10 grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
         {bottom.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) =>
-            clsx('flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium',
-              isActive ? 'text-forest' : 'text-ink/50', n.to === '/safety' && 'text-terra-700')}>
-            <n.icon size={20} /> {n.label}
+          <NavLink
+            key={n.to}
+            to={n.to}
+            end={n.to === '/'}
+            className={({ isActive }) =>
+              clsx(
+                'flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium transition-colors',
+                n.to === '/safety'
+                  ? 'text-terra'
+                  : isActive
+                    ? 'text-forest font-semibold'
+                    : 'text-ink/50'
+              )
+            }
+          >
+            <n.icon size={19} /> {n.label}
           </NavLink>
         ))}
       </nav>
 
-      {/* mobile drawer */}
+      {/* Mobile drawer */}
       {drawer && (
-        <div className="fixed inset-0 z-[1100] bg-ink/50 md:hidden" onClick={() => setDrawer(false)}>
-          <div className="absolute right-0 top-0 bottom-0 w-72 bg-ivory p-5 overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-between items-center mb-4">
-              <span className="font-display font-bold text-forest">Zega-AI</span>
-              <button aria-label="Close menu" onClick={() => setDrawer(false)}><X size={20} /></button>
+        <div className="fixed inset-0 z-[1100] bg-ink/45 backdrop-blur-xs md:hidden" onClick={() => setDrawer(false)}>
+          <div
+            className="absolute right-0 top-0 bottom-0 w-72 bg-white p-5 shadow-2xl overflow-y-auto animate-slide-in-right"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-between items-center mb-5 pb-3 border-b border-black/10">
+              <div className="flex items-center gap-2">
+                <span className="w-7 h-7 rounded-full bg-forest text-mint flex items-center justify-center">
+                  <Leaf size={13} strokeWidth={2.4} />
+                </span>
+                <span className="font-display font-bold text-ink">Zega-AI</span>
+              </div>
+              <button
+                aria-label="Close menu"
+                onClick={() => setDrawer(false)}
+                className="p-1.5 rounded-full hover:bg-mint-soft text-ink/70"
+              >
+                <X size={18} />
+              </button>
             </div>
             <nav className="flex flex-col gap-1">
               {[...bottom, ...more].map((n) => (
-                <NavLink key={n.to} to={n.to} end={n.to === '/'} onClick={() => setDrawer(false)}
-                  className={({ isActive }) => clsx('flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium',
-                    isActive ? 'bg-forest text-ivory' : 'hover:bg-forest-100')}>
+                <NavLink
+                  key={n.to}
+                  to={n.to}
+                  end={n.to === '/'}
+                  onClick={() => setDrawer(false)}
+                  className={({ isActive }) =>
+                    clsx(
+                      'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors',
+                      isActive ? 'bg-forest text-white' : 'text-ink/80 hover:bg-mint-soft hover:text-forest'
+                    )
+                  }
+                >
                   <n.icon size={18} /> {n.label}
                 </NavLink>
               ))}
               {staff && (
-                <NavLink to="/admin" onClick={() => setDrawer(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-forest-100">
+                <NavLink
+                  to="/admin"
+                  onClick={() => setDrawer(false)}
+                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-forest hover:bg-mint-soft"
+                >
                   <LayoutDashboard size={18} /> {t('admin')}
+                </NavLink>
+              )}
+              {!session && (
+                <NavLink
+                  to="/login"
+                  onClick={() => setDrawer(false)}
+                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-forest hover:bg-mint-soft mt-2 border-t border-black/10 pt-3"
+                >
+                  <LogIn size={18} /> {t('login')}
                 </NavLink>
               )}
             </nav>

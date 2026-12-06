@@ -29,12 +29,11 @@ export default function Gebeta() {
               <Card key={d.id} className="overflow-hidden">
                 <div id={`dish-${d.id}`} className="h-36 bg-ivory-dark relative">
                   <img
-                    src={photo ?? '/images/ethiopian-food-illustration.svg'}
-                    alt={photo ? `${d.name_en} dish photo` : 'Illustration of a traditional Ethiopian meal, not a dish photo'}
+                    src={photo ?? '/images/dest-dorze-village.jpg'}
+                    alt={`${d.name_en} dish photo`}
                     loading="lazy"
                     className="h-full w-full object-cover"
                   />
-                  {!photo && <span className="absolute bottom-2 right-2 rounded-full bg-ink/70 px-2 py-0.5 text-[10px] text-white">Illustration</span>}
                 </div>
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-2">

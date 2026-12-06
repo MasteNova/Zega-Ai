@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageCircle, X, Send, Sparkles, ArrowUpRight, RotateCcw } from 'lucide-react';
 import { askBuddy, type BuddyDishRef, type BuddyListingRef } from '../lib/api2';
+import { isConfigured } from '../lib/supabase';
 import { useI18n } from '../i18n';
 import { useOnline } from '../state/online';
 import { friendlyError } from '../lib/supabase';
@@ -41,6 +42,18 @@ export default function TravelBuddy() {
     if (!override) setQ('');
     setBusy(true);
     try {
+      if (!isConfigured) {
+        const lower = question.toLowerCase();
+        const answer = lower.includes('hotel') || lower.includes('stay')
+          ? 'Top stays in Arba Minch include Haile Resort, Paradise Lodge, and Emerald Resort in Shecha — browse all stays on the Hotels page.'
+          : lower.includes('food') || lower.includes('dish') || lower.includes('eat')
+            ? 'Try fresh Lake Chamo Nile perch/tilapia, Dorze kocho with honey, and local spiced coffee — see the Gebeta Dining guide!'
+            : lower.includes('crocodile') || lower.includes('lake') || lower.includes('chamo')
+              ? 'Visit Lake Chamo Boat Landing (Crocodile Market) in the morning (07:30–10:30) or Arba Minch Crocodile Ranch.'
+              : 'For a 4-hour nature trip, combine Forty Springs forest walk with Nech Sar National Park or Lake Chamo Boat Safari.';
+        setMsgs((m) => [...m, { role: 'bot', text: answer }]);
+        return;
+      }
       const r = await askBuddy(question, lang === 'am' ? 'am' : 'en');
       setMsgs((m) => [...m, { role: 'bot', text: r.answer, ids: r.listing_ids, listings: r.listings, dishes: r.dishes }]);
     } catch (e) {
@@ -55,22 +68,25 @@ export default function TravelBuddy() {
       <button
         onClick={() => setOpen(!open)}
         aria-label="Travel Buddy"
-        className="fixed bottom-20 md:bottom-6 right-4 z-[1050] w-14 h-14 rounded-full bg-terra-700 hover:bg-terra text-white shadow-lg flex items-center justify-center transition-transform hover:scale-105"
+        className="fixed bottom-20 md:bottom-6 right-4 z-[1050] inline-flex items-center gap-2 rounded-full bg-forest hover:bg-forest-600 text-white px-4 py-3 shadow-elevated transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0"
       >
-        {open ? <X size={22} /> : <MessageCircle size={22} />}
+        <span className="w-6 h-6 rounded-full bg-mint text-ink flex items-center justify-center">
+          {open ? <X size={14} /> : <MessageCircle size={14} />}
+        </span>
+        <span className="text-xs font-bold tracking-tight pr-0.5">{open ? 'Close' : 'Travel Buddy'}</span>
       </button>
 
       {open && (
-        <div className="fixed bottom-36 md:bottom-24 right-4 z-[1050] w-[min(92vw,24rem)] max-h-[68vh] bg-ivory rounded-2xl shadow-2xl border border-forest/15 flex flex-col overflow-hidden">
+        <div className="fixed bottom-36 md:bottom-24 right-4 z-[1050] w-[min(92vw,24rem)] max-h-[68vh] bg-white rounded-2xl shadow-elevated border border-black/10 flex flex-col overflow-hidden animate-scale-in">
           {/* Header */}
-          <div className="px-4 py-3 bg-forest text-ivory flex items-center justify-between">
+          <div className="px-4 py-3 bg-forest text-white flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-full bg-gold/20 text-gold flex items-center justify-center">
-                <Sparkles size={16} />
+              <span className="w-8 h-8 rounded-full bg-mint text-ink flex items-center justify-center shadow-sm">
+                <Sparkles size={15} />
               </span>
               <div>
-                <p className="font-display font-semibold text-sm leading-tight">Zega Travel Buddy</p>
-                <p className="text-[11px] text-ivory/75">Catalog-grounded Arba Minch concierge</p>
+                <p className="font-display font-bold text-sm leading-tight">Zega Travel Buddy</p>
+                <p className="text-[11px] text-white/75">Catalog-grounded Arba Minch concierge</p>
               </div>
             </div>
             {msgs.length > 0 && (
@@ -130,7 +146,7 @@ export default function TravelBuddy() {
                           key={r.id}
                           to={`/listing/${r.id}`}
                           onClick={() => setOpen(false)}
-                          className="inline-flex items-center gap-1 text-[11px] font-medium rounded-full bg-gold-100 text-terra-700 px-2.5 py-1 hover:bg-gold/30 transition-colors"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium rounded-full bg-mint-soft text-forest px-2.5 py-1 hover:bg-mint/40 transition-colors"
                         >
                           {r.name} <ArrowUpRight size={12} />
                         </Link>

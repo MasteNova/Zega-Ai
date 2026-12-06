@@ -1,6 +1,12 @@
-import { requireClient } from './supabase';
+import { isConfigured, requireClient } from './supabase';
 import { cached, readCache, writeCache } from './cache';
 import { getDeviceId } from './device';
+import {
+  DEMO_CITIES,
+  DEMO_DISHES,
+  DEMO_EMERGENCY_CONTACTS,
+  DEMO_LISTINGS
+} from './demoCatalog';
 import type { Listing, Kind, City, Review, Report, EmergencyContact, Dish, Claim, ChangeRequest } from './types2';
 
 const unwrap = <T,>(r: { data: T | null; error: { message: string } | null }): T => {
@@ -11,7 +17,9 @@ const unwrap = <T,>(r: { data: T | null; error: { message: string } | null }): T
 const DETAIL_SELECT = '*, attraction_details(*), hotel_details(*), restaurant_details(*), essential_details(*), guide_details(*), listing_images(*)';
 
 export const listCities = () =>
-  cached('cities', async () => unwrap(await requireClient().from('cities').select('*').eq('is_active', true)) as City[]);
+  isConfigured
+    ? cached('cities', async () => unwrap(await requireClient().from('cities').select('*').eq('is_active', true)) as City[])
+    : Promise.resolve(DEMO_CITIES);
 
 export async function getCityBySlug(slug: string): Promise<City | null> {
   const cities = await listCities();
@@ -19,14 +27,23 @@ export async function getCityBySlug(slug: string): Promise<City | null> {
 }
 
 export const listListings = (kind: Kind, category?: string) =>
-  cached(`listings:${kind}:${category ?? 'all'}`, async () => {
-    let q = requireClient().from('listings').select('*, listing_images(*), essential_details(*), hotel_details(*), restaurant_details(*)')
-      .eq('kind', kind).eq('publication_status', 'published').eq('is_active', true);
-    if (category) q = q.eq('category_id', category);
-    return unwrap(await q.order('name')) as Listing[];
-  });
+  isConfigured
+    ? cached(`listings:${kind}:${category ?? 'all'}`, async () => {
+        let q = requireClient().from('listings').select('*, listing_images(*), essential_details(*), hotel_details(*), restaurant_details(*)')
+          .eq('kind', kind).eq('publication_status', 'published').eq('is_active', true);
+        if (category) q = q.eq('category_id', category);
+        return unwrap(await q.order('name')) as Listing[];
+      })
+    : Promise.resolve(
+        DEMO_LISTINGS.filter((l) => l.kind === kind && (!category || l.category_id === category))
+      );
 
 export async function getListing(id: string): Promise<Listing> {
+  if (!isConfigured) {
+    const hit = DEMO_LISTINGS.find((l) => l.id === id || l.slug === id);
+    if (!hit) throw new Error('Listing not found.');
+    return hit;
+  }
   return unwrap(await requireClient().from('listings').select(DETAIL_SELECT).eq('id', id).single()) as Listing;
 }
 
@@ -34,6 +51,16 @@ export async function searchListings(opts: {
   query?: string; kind?: Kind | null; category?: string | null; priceMax?: number | null;
   nearLat?: number | null; nearLng?: number | null; radiusKm?: number | null; cityId?: string | null;
 }): Promise<Listing[]> {
+  if (!isConfigured) {
+    const q = (opts.query ?? '').trim().toLowerCase();
+    return DEMO_LISTINGS.filter((l) => {
+      if (opts.kind && l.kind !== opts.kind) return false;
+      if (opts.category && l.category_id !== opts.category) return false;
+      if (opts.priceMax != null && (l.price_min ?? 0) > opts.priceMax) return false;
+      if (q && !`${l.name} ${l.summary ?? ''} ${l.category_id ?? ''}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
   return unwrap(await requireClient().rpc('search_listings', {
     p_city: opts.cityId ?? null, p_query: opts.query ?? '', p_kind: opts.kind ?? null,
     p_category: opts.category ?? null, p_price_max: opts.priceMax ?? null,
@@ -42,6 +69,7 @@ export async function searchListings(opts: {
 }
 
 export async function whatsNew(): Promise<Listing[]> {
+  if (!isConfigured) return DEMO_LISTINGS.slice(0, 4);
   return unwrap(await requireClient().from('listings').select('*, listing_images(*)')
     .eq('publication_status', 'published').eq('is_active', true).eq('verification_status', 'verified')
     .or('operational_status.eq.newly_opened,opened_on.gte.' + new Date(Date.now() - 180 * 864e5).toISOString().slice(0, 10))
@@ -49,7 +77,9 @@ export async function whatsNew(): Promise<Listing[]> {
 }
 
 export const listDishes = () =>
-  cached('dishes', async () => unwrap(await requireClient().from('dishes').select('*').eq('is_active', true)) as Dish[]);
+  isConfigured
+    ? cached('dishes', async () => unwrap(await requireClient().from('dishes').select('*').eq('is_active', true)) as Dish[])
+    : Promise.resolve(DEMO_DISHES);
 
 // saves
 export async function listSavedPlaces(userId: string): Promise<Listing[]> {
@@ -70,6 +100,7 @@ export function rememberSave(userId: string, listingId: string, saved: boolean) 
 
 // reviews & reports
 export async function listReviews(listingId: string): Promise<Review[]> {
+  if (!isConfigured) return [];
   return unwrap(await requireClient().from('reviews').select('*').eq('listing_id', listingId).eq('status', 'approved').order('created_at', { ascending: false })) as Review[];
 }
 export async function submitReview(userId: string, listingId: string, rating: number, body: string) {
@@ -99,6 +130,7 @@ export async function submitChange(userId: string, listingId: string, diff: Reco
 
 // safety
 export async function emergencyContacts(cityId: string): Promise<EmergencyContact[]> {
+  if (!isConfigured) return DEMO_EMERGENCY_CONTACTS;
   return cached(`contacts:${cityId}`, async () =>
     unwrap(await requireClient().from('emergency_contacts').select('*').eq('city_id', cityId).eq('verification_status', 'verified').eq('is_active', true)) as EmergencyContact[]);
 }
@@ -108,6 +140,7 @@ export async function appendSosLocation(id: string, token: string, lat: number, 
 
 // analytics
 export function track(event_type: string, listing_id?: string | null, city_id?: string | null, meta?: Record<string, unknown>) {
+  if (!isConfigured) return;
   requireClient().from('analytics_events').insert({ event_type, listing_id: listing_id ?? null, city_id: city_id ?? null, session_id: getDeviceId(), meta: meta ?? {} }).then(() => {});
 }
 
